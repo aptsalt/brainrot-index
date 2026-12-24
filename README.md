@@ -20,7 +20,7 @@ These are entertainment scores from a prompt, not a validated psychological meas
 ```
 Browser
   input form -> POST /api/score
-                  GEMINI_API_KEY set  -> Gemini (gemini-2.0-flash)
+                  GEMINI_API_KEY set  -> Gemini (gemini-3.8-flash)
                   otherwise           -> Ollama (gemma3:12b by default)
                   JSON is extracted from the reply and returned
   score card, share image (GET /api/og)
@@ -47,12 +47,11 @@ cp .env.example .env.local   # add GEMINI_API_KEY, or run Ollama with gemma3:12b
 npm run dev
 ```
 
-Note: Google lists `gemini-2.0-flash` as deprecated, with an earliest shutdown date of June 1, 2026 ([deprecations](https://ai.google.dev/gemini-api/docs/deprecations)). If Gemini requests fail, leave the key empty and use Ollama.
-
 ## Checks
 
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```

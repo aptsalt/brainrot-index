@@ -63,8 +63,9 @@ export function InputForm({ onScore }: InputFormProps) {
       });
 
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Something broke");
+        // A platform error page (for example a timeout) is not JSON.
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Something broke. Try again.");
       }
 
       const score = await res.json();
