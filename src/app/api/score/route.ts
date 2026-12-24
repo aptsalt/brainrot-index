@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { describeProviderError } from "../../../lib/provider-error";
 
 const SYSTEM_PROMPT = `You are the BrainRot Index Analyzer. You score human thoughts, tweets, shower ideas, notes, and hot takes across 6 cognitive dimensions — but with unhinged Gen Z branding.
 
@@ -50,22 +51,18 @@ The input types you'll receive:
 Score authentically. A boring corporate take should score low on everything. A 3 AM thought spiral about whether fish know they're wet should score high.`;
 
 async function scoreWithGemini(text: string, inputType: string) {
-  const { GoogleGenAI } = await import("@google/genai");
+  const { GoogleGenAI, ThinkingLevel } = await import("@google/genai");
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
-  const prompt = `[INPUT TYPE: ${inputType || "unknown"}]\n\n${text}`;
-
   const result = await ai.models.generateContent({
-    model: "gemini-2.0-flash",
-    contents: [
-      { role: "user", parts: [{ text: SYSTEM_PROMPT }] },
-      { role: "model", parts: [{ text: "Ready to analyze brainrot. Send me the thoughts." }] },
-      { role: "user", parts: [{ text: prompt }] },
-    ],
+    model: "gemini-3.8-flash",
+    contents: `[INPUT TYPE: ${inputType || "unknown"}]\n\n${text}`,
     config: {
-      temperature: 1.0,
-      topP: 0.95,
-      maxOutputTokens: 1024,
+      systemInstruction: SYSTEM_PROMPT,
+      responseMimeType: "application/json",
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      // Thinking tokens count against this limit.
+      maxOutputTokens: 8192,
     },
   });
 
@@ -99,7 +96,7 @@ async function scoreWithOllama(text: string, inputType: string) {
 
     if (!res.ok) {
       const errText = await res.text();
-      throw new Error(`Ollama error ${res.status}: ${errText}`);
+      throw Object.assign(new Error(`Ollama error ${res.status}: ${errText}`), { status: res.status });
     }
 
     const data = await res.json();
@@ -147,9 +144,7 @@ export async function POST(req: NextRequest) {
     const errMsg = error instanceof Error ? error.message : String(error);
     console.error("Scoring error:", errMsg);
     const provider = process.env.GEMINI_API_KEY ? "Gemini" : "Ollama";
-    return NextResponse.json(
-      { error: `${provider} couldn't handle that level of brainrot. Try again.` },
-      { status: 500 }
-    );
+    const { status, message } = describeProviderError(error, provider);
+    return NextResponse.json({ error: message }, { status });
   }
 }
