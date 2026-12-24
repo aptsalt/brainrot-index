@@ -1,8 +1,6 @@
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 
-export const runtime = "edge";
-
 const DIMS = [
   { id: "yap", name: "Yap Density", emoji: "🗣️", color: "#5B8DBE" },
   { id: "creative", name: "Unhinged Creativity", emoji: "🎨", color: "#9B7DC9" },
@@ -57,7 +55,7 @@ export async function GET(req: NextRequest) {
           {scores.map((dim) => (
             <div key={dim.id} style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <div style={{ width: "200px", fontSize: "16px", color: "#d4d4d8" }}>
-                {dim.emoji} {dim.name}
+                {`${dim.emoji} ${dim.name}`}
               </div>
               <div style={{ flex: 1, height: "24px", background: "#27272a", borderRadius: "12px", overflow: "hidden", display: "flex" }}>
                 <div
@@ -70,7 +68,7 @@ export async function GET(req: NextRequest) {
                 />
               </div>
               <div style={{ width: "40px", textAlign: "right", fontSize: "16px", fontWeight: 700, color: dim.color }}>
-                {dim.value}
+                {String(dim.value)}
               </div>
             </div>
           ))}
@@ -79,7 +77,7 @@ export async function GET(req: NextRequest) {
         {/* Hot take */}
         {hotTake && (
           <div style={{ fontSize: "16px", color: "#a1a1aa", marginTop: "16px", fontStyle: "italic" }}>
-            &ldquo;{hotTake}&rdquo;
+            {`“${hotTake}”`}
           </div>
         )}
 

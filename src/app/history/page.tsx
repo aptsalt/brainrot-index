@@ -1,30 +1,28 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { getHistory, getPatterns, getScoreHistory, clearHistory, type StoredEntry } from "@/lib/storage";
-import { DIMENSIONS, getRotEmoji, getRotLevel } from "@/lib/dimensions";
+import { DIMENSIONS, getRotEmoji } from "@/lib/dimensions";
 import { motion } from "motion/react";
 import { Trash, Brain, TrendUp, Lightning } from "@phosphor-icons/react/dist/ssr";
 import { Sparkline } from "@/components/sparkline";
+import { useIsClient } from "@/lib/use-is-client";
 
 export default function HistoryPage() {
-  const [entries, setEntries] = useState<StoredEntry[]>([]);
-  const [patterns, setPatterns] = useState(getPatterns());
+  const isClient = useIsClient();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [, setVersion] = useState(0);
 
-  const [sparkData, setSparkData] = useState<number[]>([]);
-
-  useEffect(() => {
-    setEntries(getHistory());
-    setPatterns(getPatterns());
-    setSparkData(getScoreHistory());
-  }, []);
+  // localStorage is read during render, after hydration.
+  const entries: StoredEntry[] = isClient ? getHistory() : [];
+  const sparkData = isClient ? getScoreHistory() : [];
+  const patterns = getPatterns();
+  const hasPatterns = isClient && patterns.totalEntries > 0;
 
   const handleClear = () => {
     if (confirm("Clear all history? This can't be undone.")) {
       clearHistory();
-      setEntries([]);
-      setPatterns(getPatterns());
+      setVersion((v) => v + 1);
     }
   };
 
@@ -44,7 +42,7 @@ export default function HistoryPage() {
       </motion.div>
 
       {/* Pattern Summary */}
-      {patterns.totalEntries > 0 && (
+      {hasPatterns && (
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
