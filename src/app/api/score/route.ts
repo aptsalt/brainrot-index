@@ -50,26 +50,26 @@ The input types you'll receive:
 Score authentically. A boring corporate take should score low on everything. A 3 AM thought spiral about whether fish know they're wet should score high.`;
 
 async function scoreWithGemini(text: string, inputType: string) {
-  const { GoogleGenerativeAI } = await import("@google/generative-ai");
-  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+  const { GoogleGenAI } = await import("@google/genai");
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
   const prompt = `[INPUT TYPE: ${inputType || "unknown"}]\n\n${text}`;
 
-  const result = await model.generateContent({
+  const result = await ai.models.generateContent({
+    model: "gemini-2.0-flash",
     contents: [
       { role: "user", parts: [{ text: SYSTEM_PROMPT }] },
       { role: "model", parts: [{ text: "Ready to analyze brainrot. Send me the thoughts." }] },
       { role: "user", parts: [{ text: prompt }] },
     ],
-    generationConfig: {
+    config: {
       temperature: 1.0,
       topP: 0.95,
       maxOutputTokens: 1024,
     },
   });
 
-  return result.response.text().trim();
+  return (result.text ?? "").trim();
 }
 
 async function scoreWithOllama(text: string, inputType: string) {

@@ -32,12 +32,11 @@ export function ScoreCard({ score }: { score: BrainRotScore }) {
   const rotLevel = getRotLevel(score.overall);
   const rotEmoji = getRotEmoji(score.overall);
   const tarotNumeral = getTarotNumeral(score.tarotCard || "");
-  const [percentile, setPercentile] = useState(50);
+  // Only rendered on the client, after a score has been stored.
+  const percentile = getPercentile(score.overall);
   const [activeDim, setActiveDim] = useState<string | null>(null);
 
   useEffect(() => {
-    setPercentile(getPercentile(score.overall));
-
     if (score.overall >= 80) {
       playHighScore();
       setTimeout(() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   LEADERBOARD_CATEGORIES,
   getLeaderboard,
@@ -9,6 +9,7 @@ import {
 import { getRotEmoji, getRotLevel } from "@/lib/dimensions";
 import { motion } from "motion/react";
 import { Trophy } from "@phosphor-icons/react/dist/ssr";
+import { useIsClient } from "@/lib/use-is-client";
 
 const RANK_STYLES = [
   "text-yellow-400 text-2xl", // 1st
@@ -20,11 +21,8 @@ export default function LeaderboardPage() {
   const [activeCategory, setActiveCategory] = useState(
     LEADERBOARD_CATEGORIES[0].id
   );
-  const [entries, setEntries] = useState<StoredEntry[]>([]);
-
-  useEffect(() => {
-    setEntries(getLeaderboard(activeCategory));
-  }, [activeCategory]);
+  const isClient = useIsClient();
+  const entries: StoredEntry[] = isClient ? getLeaderboard(activeCategory) : [];
 
   const category = LEADERBOARD_CATEGORIES.find(
     (c) => c.id === activeCategory

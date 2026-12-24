@@ -1,29 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Sun, Moon } from "@phosphor-icons/react/dist/ssr";
 
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+
+const isDark = () => !document.documentElement.classList.contains("light");
+
 export function ThemeToggle() {
-  const [dark, setDark] = useState(true);
+  const dark = useSyncExternalStore(subscribe, isDark, () => true);
 
   useEffect(() => {
-    const saved = localStorage.getItem("brainrot-theme");
-    if (saved === "light") {
-      setDark(false);
+    if (localStorage.getItem("brainrot-theme") === "light") {
       document.documentElement.classList.add("light");
     }
   }, []);
 
   const toggle = () => {
-    const next = !dark;
-    setDark(next);
-    if (next) {
-      document.documentElement.classList.remove("light");
-      localStorage.setItem("brainrot-theme", "dark");
-    } else {
-      document.documentElement.classList.add("light");
-      localStorage.setItem("brainrot-theme", "light");
-    }
+    document.documentElement.classList.toggle("light", dark);
+    localStorage.setItem("brainrot-theme", dark ? "light" : "dark");
   };
 
   return (

@@ -10,12 +10,14 @@ import { motion, AnimatePresence } from "motion/react";
 
 export default function Home() {
   const [score, setScore] = useState<BrainRotScore | null>(null);
+  const [diagnosisId, setDiagnosisId] = useState("");
 
   const handleScore = (
     text: string,
     inputType: string,
     result: BrainRotScore
   ) => {
+    setDiagnosisId(Math.floor(Math.random() * 9999).toString().padStart(4, "0"));
     setScore(result);
     addEntry(text, inputType, result);
   };
@@ -86,7 +88,7 @@ export default function Home() {
                 className="text-[10px] font-mono"
                 style={{ color: "var(--muted)" }}
               >
-                // real cognitive science, wrapped in chaos
+                {"// real cognitive science, wrapped in chaos"}
               </p>
               <p className="text-[10px]" style={{ color: "var(--muted)" }}>
                 The serious version:{" "}
@@ -126,9 +128,7 @@ export default function Home() {
                 className="text-[10px] font-mono uppercase tracking-widest"
                 style={{ color: "var(--muted)" }}
               >
-                Diagnosis #{Math.floor(Math.random() * 9999)
-                  .toString()
-                  .padStart(4, "0")}
+                Diagnosis #{diagnosisId}
               </div>
             </div>
 
