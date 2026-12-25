@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseScore } from "../../../lib/parse-score";
 import { describeProviderError } from "../../../lib/provider-error";
 
 const SYSTEM_PROMPT = `You are the BrainRot Index Analyzer. You score human thoughts, tweets, shower ideas, notes, and hot takes across 6 cognitive dimensions — but with unhinged Gen Z branding.
@@ -24,7 +25,7 @@ You MUST respond with ONLY valid JSON, no markdown, no code fences. The JSON mus
   "tarotReading": "<1 sentence tarot-style reading connecting the card to their thought>"
 }
 
-SCORING GUIDE (these map to real cognitive science, but keep the vibe unhinged):
+SCORING GUIDE (serious axis in brackets, but keep the vibe unhinged):
 
 1. YAP DENSITY (maps to Analytical Rigor): How much substance vs. filler? High score = all yap no substance. Look for: rambling, circular logic, saying the same thing 5 ways, word salad that somehow makes sense.
 
@@ -108,7 +109,7 @@ async function scoreWithOllama(text: string, inputType: string) {
 
 export async function POST(req: NextRequest) {
   try {
-    const { text, inputType } = await req.json();
+    const { text, inputType } = (await req.json().catch(() => null)) ?? {};
 
     if (!text || typeof text !== "string" || text.trim().length < 10) {
       return NextResponse.json(
@@ -130,13 +131,7 @@ export async function POST(req: NextRequest) {
       ? await scoreWithGemini(text, inputType)
       : await scoreWithOllama(text, inputType);
 
-    const cleaned = responseText.replace(/```json\n?|\n?```/g, "").trim();
-    // Extract JSON from response (handle models that add text before/after)
-    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      throw new Error("No JSON found in response");
-    }
-    const score = JSON.parse(jsonMatch[0]);
+    const score = parseScore(responseText);
     score._provider = useGemini ? "gemini" : "gemma";
 
     return NextResponse.json(score);

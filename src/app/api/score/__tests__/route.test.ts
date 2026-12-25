@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { DIMENSIONS } from "../../../../lib/dimensions";
 import { POST } from "../route";
 
 const generateContent = vi.fn();
@@ -28,11 +29,12 @@ describe("POST /api/score with Gemini", () => {
   });
 
   it("calls the current Flash model without sampling parameters", async () => {
-    generateContent.mockResolvedValue({ text: '{"overall": 50}' });
+    const dimensions = Object.fromEntries(DIMENSIONS.map(({ id }) => [id, 40]));
+    generateContent.mockResolvedValue({ text: JSON.stringify({ overall: 50, dimensions }) });
 
     const response = await POST(request());
 
-    expect(await response.json()).toEqual({ overall: 50, _provider: "gemini" });
+    expect(await response.json()).toMatchObject({ overall: 50, dimensions, _provider: "gemini" });
     const call = generateContent.mock.calls[0][0];
     expect(call.model).toBe("gemini-3.8-flash");
     expect(call.config).not.toHaveProperty("temperature");
@@ -59,5 +61,31 @@ describe("POST /api/score with Gemini", () => {
     generateContent.mockResolvedValue({ text: undefined });
 
     expect((await POST(request())).status).toBe(502);
+  });
+});
+
+describe("POST /api/score without a usable model or body", () => {
+  beforeEach(() => {
+    vi.stubEnv("GEMINI_API_KEY", "");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("says so when Ollama is not running", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(503);
+    expect((await response.json()).error).toMatch(/reach Ollama/);
+  });
+
+  it("returns 400 for a body that is not JSON", async () => {
+    const bad = new NextRequest("http://localhost/api/score", { method: "POST", body: "nope" });
+
+    expect((await POST(bad)).status).toBe(400);
   });
 });

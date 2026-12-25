@@ -50,11 +50,12 @@ export function clearHistory() {
   localStorage.removeItem(STORAGE_KEY);
 }
 
-export function getPercentile(score: number): number {
+/** Share of your earlier thoughts that scored lower. The newest entry is `score` itself. */
+export function getPercentile(score: number): number | null {
   const entries = getEntries();
-  if (entries.length < 2) return 50;
+  if (entries.length < 2) return null;
   const below = entries.filter((e) => e.score.overall < score).length;
-  return Math.round((below / entries.length) * 100);
+  return Math.round((below / (entries.length - 1)) * 100);
 }
 
 export function getScoreHistory(): number[] {

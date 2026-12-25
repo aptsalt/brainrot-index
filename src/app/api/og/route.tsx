@@ -83,8 +83,7 @@ export async function GET(req: NextRequest) {
 
         {/* Footer */}
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: "16px", fontSize: "12px", color: "#52525b" }}>
-          <span>brainrotindex.app</span>
-          <span>Powered by Gemini</span>
+          <span>brainrot-index-two.vercel.app</span>
         </div>
       </div>
     ),

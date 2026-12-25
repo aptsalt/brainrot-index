@@ -2,6 +2,10 @@
 export function describeProviderError(error: unknown, provider: "Gemini" | "Ollama") {
   const status = (error as { status?: unknown } | null)?.status;
 
+  // fetch() throws this TypeError when nothing is listening at OLLAMA_URL.
+  if (provider === "Ollama" && error instanceof TypeError && error.message === "fetch failed") {
+    return { status: 503, message: "Can't reach Ollama. Start it, or set GEMINI_API_KEY on the server." };
+  }
   if (status === 429) {
     return { status: 429, message: `${provider} is rate limited right now. Wait a minute and try again.` };
   }
