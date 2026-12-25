@@ -101,16 +101,18 @@ export function ScoreCard({ score }: { score: BrainRotScore }) {
               {score.ropiType}
             </div>
 
-            {/* Percentile */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.8 }}
-              className="mt-2 text-[10px] font-mono"
-              style={{ color: "var(--muted)" }}
-            >
-              More cooked than {percentile}% of thoughts scored
-            </motion.div>
+            {/* Percentile against this browser's own history */}
+            {percentile !== null && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.8 }}
+                className="mt-2 text-[10px] font-mono"
+                style={{ color: "var(--muted)" }}
+              >
+                More cooked than {percentile}% of your earlier thoughts
+              </motion.div>
+            )}
           </div>
         </motion.div>
 
@@ -179,7 +181,7 @@ export function ScoreCard({ score }: { score: BrainRotScore }) {
                         <div className="text-[10px] font-mono py-1.5 px-1 space-y-0.5" style={{ color: "var(--muted)" }}>
                           <p>{dim.description}</p>
                           <p style={{ color: "var(--foreground-dim)" }}>
-                            Real science: maps to <strong>{dim.realDimension}</strong> in cognitive scoring
+                            Loosely inspired by <strong>{dim.realDimension}</strong>. Not a validated measure.
                           </p>
                         </div>
                       </motion.div>

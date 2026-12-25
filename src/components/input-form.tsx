@@ -125,6 +125,7 @@ export function InputForm({ onScore }: InputFormProps) {
           <button
             key={type.id}
             onClick={() => setInputType(type.id)}
+            aria-pressed={inputType === type.id}
             className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-2 rounded-lg ${
               inputType === type.id
                 ? "bg-purple-600 text-white border-purple-400 shadow-[2px_2px_0px_#7c3aed]"
@@ -145,12 +146,13 @@ export function InputForm({ onScore }: InputFormProps) {
       <div className="comic-panel p-1">
         <div className="relative">
           <textarea
+            aria-label="Your thought"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={PLACEHOLDERS[inputType] || PLACEHOLDERS.random}
             rows={5}
             maxLength={5000}
-            className="w-full bg-transparent px-4 py-3 resize-none focus:outline-none font-mono text-sm leading-relaxed"
+            className="w-full bg-transparent px-4 py-3 resize-none rounded-lg focus-visible:outline-2 focus-visible:outline-purple-500 font-mono text-sm leading-relaxed"
             style={{ color: "var(--input-text)" }}
           />
           <div
@@ -163,7 +165,7 @@ export function InputForm({ onScore }: InputFormProps) {
       </div>
 
       {error && (
-        <div className="speech-bubble mx-4">
+        <div role="alert" className="speech-bubble mx-4">
           <p className="text-red-400 text-xs font-mono">{error}</p>
         </div>
       )}

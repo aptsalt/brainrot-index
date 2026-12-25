@@ -25,7 +25,7 @@ ${blocks}
 
 "${score.hotTake}"
 
-Score yours: brainrotindex.app`;
+Score yours: https://brainrot-index-two.vercel.app`;
 }
 
 interface ShareButtonsProps {

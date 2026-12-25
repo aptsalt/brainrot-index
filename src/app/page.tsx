@@ -88,7 +88,7 @@ export default function Home() {
                 className="text-[10px] font-mono"
                 style={{ color: "var(--muted)" }}
               >
-                {"// real cognitive science, wrapped in chaos"}
+                {"// entertainment scores, not a psychological test"}
               </p>
               <p className="text-[10px]" style={{ color: "var(--muted)" }}>
                 The serious version:{" "}
